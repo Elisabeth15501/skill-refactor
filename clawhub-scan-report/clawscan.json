@@ -1,0 +1,41 @@
+{
+  "checkedAt": 1792190019485,
+  "confidence": "high",
+  "dimensions": [
+    {
+      "detail": "The requested environment is proportionate: local file reads/writes for selected artifacts and local Python execution; no secrets, credential stores, or network calls are required by the inspected script.",
+      "label": "Credentials",
+      "name": "environment_proportionality",
+      "rating": "ok"
+    },
+    {
+      "detail": "The package declares Python 3 but omits a top-level license field and has inconsistent PyYAML wording: the script blocks when PyYAML is missing, while some docs say it may be auto-installed.",
+      "label": "Install Mechanism",
+      "name": "install_mechanism",
+      "rating": "note"
+    },
+    {
+      "detail": "The skill gives broad but relevant editing authority over a target SKILL.md or README and includes non-trigger boundaries; users should name the target file and preferred mode explicitly.",
+      "label": "Instruction Scope",
+      "name": "instruction_scope",
+      "rating": "note"
+    },
+    {
+      "detail": "No system persistence, background workers, tool hijacking, credential use, or cross-session memory writes were found. The HTML checklist uses browser localStorage only for local checklist state.",
+      "label": "Persistence & Privilege",
+      "name": "persistence_privilege",
+      "rating": "ok"
+    },
+    {
+      "detail": "The stated purpose, runtime instructions, and shipped files align around refactoring or auditing SKILL.md files, polishing companion READMEs, and running an offline Python linter.",
+      "label": "Purpose & Capability",
+      "name": "purpose_capability",
+      "rating": "ok"
+    }
+  ],
+  "findings": "[TP4] expected: Downgraded: the linter is only the deterministic mechanical layer, while SKILL.md itself supplies the agent workflow for refactor/audit/readme modes; this is coherent rather than tool poisoning.\n[AE1] expected: Overridden after full inspection: the referenced SKILL.md and supporting assets/references were readable and inspected locally.\n[P2] expected: The HTML/Markdown comments in the README template are visible template-maintenance notes, not hidden directives to override agent behavior or access data.\n[LP3] expected: File access and local Python execution are expected for a SKILL.md optimizer. Capability disclosure is imperfect, but the artifact explicitly states zero network and no secrets.\n[SQP-1] expected: Trigger wording is somewhat broad, especially README polishing, but the skill repeatedly narrows scope to SKILL.md/companion README work and excludes code audit and publish-gate tasks.\n[SQP-3] expected: Several support files are Chinese-heavy, but the main skill includes an auto/zh/en language picker and does not force a single output language.\n[PL-CL-1] unexpected: The bundled linter reports a missing top-level license field for ClawHub despite README/changelog claiming MIT-0; this is a packaging quality issue, not malicious behavior.",
+  "guidance": "Install only if you want an agent to edit or audit selected SKILL.md/README files and run a local Python linter. Name the target file and mode explicitly, review any generated changelog before accepting edits, and clarify PyYAML installation behavior if your environment forbids package installs.",
+  "status": "clean",
+  "summary": "This skill is a disclosed offline SKILL.md/README optimizer with a local linter; its main risks are ordinary editing and dependency clarity issues, not malicious behavior.",
+  "verdict": "benign"
+}

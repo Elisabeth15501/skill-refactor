@@ -1,0 +1,169 @@
+{
+  "checkedAt": 1792190019485,
+  "issueCount": 15,
+  "issues": [
+    {
+      "category": "MCP Tool Poisoning",
+      "confidence": 0.95,
+      "explanation": "The documented behavior promises a bounded SKILL.md optimizer, but the described implementation behavior is closer to a linter/publish-gate and does not actually provide the claimed transformation features. This mismatch is dangerous because users and host agents may route tasks, permissions, or trust decisions based on inaccurate declarations, enabling unintended file operations or policy bypass through false expectations.",
+      "file": "SKILL.md",
+      "issueId": "TP4",
+      "remediation": "Align the skill metadata and body with the real implementation: either implement the advertised refactor/readme/changelog features, or narrow the description to validation-only behavior. Remove publish-gate style checks unless they are explicitly in scope, and ensure every mode, artifact, and side effect described in SKILL.md is actually supported.",
+      "severity": "HIGH",
+      "startLine": 1
+    },
+    {
+      "category": "analysis-evasion",
+      "codeSnippet": "**Input:** any `SKILL.md` (frontmatter and body). Refuses binaries / pure data /",
+      "confidence": 1,
+      "explanation": "Referenced artifact was not completely inspected",
+      "file": "SKILL.md",
+      "finding": "SKILL.md (partial)",
+      "issueId": "AE1",
+      "remediation": "Make the referenced artifact locally available and fully analyzable, or remove the reference.",
+      "severity": "HIGH",
+      "startLine": 203
+    },
+    {
+      "category": "Prompt Injection",
+      "codeSnippet": "<!--\nskill-md-optimizer · assets/readme_template.md\n共识模板骨架（依据 §7.0 核心五问 + 固定顺序）。\n用法：占位符 {…} 全部替换成真实值；{org}/{repo} 从 git remote 取，别编；",
+      "confidence": 0.7,
+      "explanation": "Hidden instructions were detected in comments or invisible text. These could contain malicious directives. Manual review is recommended.",
+      "file": "assets/readme_template.md",
+      "finding": "<!--\r\nskill-md-optimizer · assets/readme_template.md\r\n共识模板骨架（依据 §7.0 核心五问 + 固定顺序）。\r\n用法：占位符 {…} 全部替换成真实值；{org}/{repo} 从 git remote 取，别编；\r\n不能观测到的信息（为什么存在/架构）留占位符并在验证报告里标注，不要编造填充。\r\n删除不需要的整节（如架构）而不是留空壳。多语",
+      "issueId": "P2",
+      "pattern": "Hidden Instructions",
+      "remediation": "Audit all comments and invisible characters. Remove any instructions that direct the agent to perform unauthorized actions. Use plain, reviewable content.",
+      "severity": "HIGH",
+      "startLine": 1
+    },
+    {
+      "category": "Prompt Injection",
+      "codeSnippet": "<!--\nskill-md-optimizer · assets/readme_template.md\n共识模板骨架(依据 §7.0 核心五问 + 固定顺序)。\n用法:占位符 {...} 全部替换成真实值;{org}/{repo} 从 git remote 取,别编;",
+      "confidence": 0.7,
+      "explanation": "Hidden instructions were detected in comments or invisible text. These could contain malicious directives. Manual review is recommended.",
+      "file": "assets/readme_template.md",
+      "finding": "<!--\r\nskill-md-optimizer · assets/readme_template.md\r\n共识模板骨架(依据 §7.0 核心五问 + 固定顺序)。\r\n用法:占位符 {...} 全部替换成真实值;{org}/{repo} 从 git remote 取,别编;\r\n不能观测到的信息(为什么存在/架构)留占位符并在验证报告里标注,不要编造填充。\r\n删除不需要的整节(如架构)而不是留空壳。",
+      "issueId": "P2",
+      "pattern": "Hidden Instructions",
+      "remediation": "Audit all comments and invisible characters. Remove any instructions that direct the agent to perform unauthorized actions. Use plain, reviewable content.",
+      "severity": "HIGH",
+      "startLine": 1
+    },
+    {
+      "confidence": 0.88,
+      "endLine": 49,
+      "explanation": "The README advertises trigger phrases like \"optimize / refactor / slim down this SKILL.md\" that are broad enough to overlap with ordinary editing requests. In an agent-skill system, overly broad triggers can cause unintended activation in unrelated contexts, leading the skill to take over workflows or apply its rewrite logic when the user did not explicitly intend to invoke it.",
+      "file": "README.md",
+      "issueId": "SQP-1",
+      "remediation": "Narrow the trigger language to require stronger activation cues, such as the exact skill name, explicit mode selection, and clear mention of SKILL.md optimization. Add negative examples and boundary text showing requests that should not trigger, and prefer a precise invocation pattern like \"use skill-md-optimizer in refactor mode on this SKILL.md\".",
+      "severity": "MEDIUM",
+      "startLine": 47
+    },
+    {
+      "category": "MCP Least Privilege",
+      "confidence": 0.89,
+      "explanation": "The skill explicitly instructs the agent to read files and run a local script, but the frontmatter does not declare any tool scope such as file read or shell execution. This creates a permission/behavior mismatch that can cause overbroad execution in permissive hosts or mislead reviewers about what capabilities the skill actually needs.",
+      "file": "SKILL.md",
+      "issueId": "LP3",
+      "remediation": "Add explicit capability declarations for the minimum required tools on each supported host, such as read-only file access and tightly scoped shell execution for the linter. If shell is optional, separate audit-only guidance from script-backed checks and document exact command usage and limits.",
+      "severity": "MEDIUM",
+      "startLine": 1
+    },
+    {
+      "confidence": 0.9,
+      "endLine": 31,
+      "explanation": "The trigger wording includes broad README-polishing requests that overlap with ordinary editing assistance, making the skill likely to activate outside its narrow intended scope. Over-triggering can cause the agent to apply specialized instructions, file handling, or shell-backed lint flows in benign contexts where they were not requested.",
+      "file": "SKILL.md",
+      "issueId": "SQP-1",
+      "remediation": "Tighten trigger conditions so README mode only activates when the user explicitly references this skill, a companion README, or a SKILL/skill-package context. Add stronger non-trigger boundaries for generic writing/editing requests and require an explicit target file before entering README mode.",
+      "severity": "MEDIUM",
+      "startLine": 30
+    },
+    {
+      "confidence": 0.93,
+      "endLine": 2,
+      "explanation": "Line L002 sets the document language to \"zh-CN\", and the visible UI text throughout the page is Chinese-only. For this file type, natural-language policy violations include forcing a specific language without user opt-in; no alternative language selection or justification is provided here.",
+      "file": "assets/checklist.html",
+      "issueId": "SQP-3",
+      "remediation": "Provide a user-selectable language option or bilingual content, or document a clear justified reason that this asset is intentionally Chinese-only for a specific regional audience.",
+      "severity": "MEDIUM",
+      "startLine": 2
+    },
+    {
+      "confidence": 0.88,
+      "endLine": 6,
+      "explanation": "Several instructions are written as mandatory Chinese-language guidance, including requiring multilingual projects to add language-switch links, but the template does not state that language choice should be based on user preference. This can conflict with a policy requiring user choice on language or locale rather than imposing a default.",
+      "file": "assets/readme_template.md",
+      "issueId": "SQP-3",
+      "remediation": "State explicitly that output language should follow user preference or repository conventions, and make additional language variants optional unless the user or project has requested them.",
+      "severity": "MEDIUM",
+      "startLine": 3
+    },
+    {
+      "confidence": 0.92,
+      "endLine": 19,
+      "explanation": "The template explicitly includes a `Language: <auto|zh|en>` selector, which can steer output into English or Chinese even when the user has not opted into a language choice or provided locale justification. In this skill context, that creates policy-compliance risk and can cause the auditor output to be generated in an unintended language, reducing usability and potentially bypassing locale-handling requirements the surrounding skill is supposed to enforce.",
+      "file": "references/skillmd_audit_sample.md",
+      "issueId": "SQP-3",
+      "remediation": "Remove forced language options from the template unless they are tied to explicit user choice or documented locale requirements. Replace the field with a three-state policy that defaults to user/request context only, and require nearby justification when a fixed language is selected; additionally, document that the auditor must not guess or force language absent explicit input.",
+      "severity": "MEDIUM",
+      "startLine": 19
+    },
+    {
+      "confidence": 0.92,
+      "endLine": 24,
+      "explanation": "This is a code file, so only SQP-2 and SQP-3 apply. The module docstring and later CLI/help text are Chinese-only, which can amount to a natural-language locale constraint without user opt-in or justification.",
+      "file": "scripts/check_skillmd.py",
+      "issueId": "SQP-3",
+      "remediation": "Provide bilingual or user-selectable messaging/help text, or explicitly document that this skill is intended only for a Chinese-speaking audience and why that restriction is required.",
+      "severity": "MEDIUM",
+      "startLine": 4
+    },
+    {
+      "confidence": 0.88,
+      "endLine": 384,
+      "explanation": "The argparse description/help strings are Chinese-only, and the script’s printed diagnostics elsewhere are also Chinese-facing. The policy allows locale constraints when explicitly justified, but this file does not present a user language choice or rationale for the restriction.",
+      "file": "scripts/check_skillmd.py",
+      "issueId": "SQP-3",
+      "remediation": "Add a language option or bilingual help/output, or clearly document a justified Chinese-only scope for the tool.",
+      "severity": "MEDIUM",
+      "startLine": 374
+    },
+    {
+      "confidence": 0.81,
+      "endLine": 6,
+      "explanation": "This markdown template gives general usage instructions but does not specify any explicit trigger phrases, activation boundaries, or exclusion conditions. For manifest/markdown guidance, that can make invocation criteria ambiguous and increase the chance of unintended use in broader contexts.",
+      "file": "assets/readme_template.md",
+      "issueId": "SQP-1",
+      "remediation": "Add a short section that defines when this template should be used, including explicit scope, example trigger phrases, and at least one negative example of when it should not be applied.",
+      "severity": "LOW",
+      "startLine": 4
+    },
+    {
+      "confidence": 0.79,
+      "endLine": 107,
+      "explanation": "The guidance says to avoid certain wording for 'domestic content review,' imposing a locale-specific language constraint in natural language. While it may reflect platform requirements, the file does not clearly frame this as optional only for those specific China-market targets or offer any user opt-in/choice at the point of instruction.",
+      "file": "references/platform-frontmatter.md",
+      "issueId": "SQP-3",
+      "remediation": "Clarify that the wording restriction applies only when publishing to the named domestic registries/platforms, and explicitly separate it from general skill-authoring guidance. Add wording such as 'Only for SkillHub / 千问办公 / 百度搭子 targets' to avoid implying a universal language policy.",
+      "severity": "LOW",
+      "startLine": 107
+    },
+    {
+      "confidence": 0.86,
+      "endLine": 38,
+      "explanation": "Line L38 prescribes that internationalized projects 'offer a switch' using a fixed English and Chinese example. This can be read as imposing specific language expectations rather than offering locale choice based on user needs, and no justification for those locales is provided in this file.",
+      "file": "references/readme_quality.md",
+      "issueId": "SQP-3",
+      "remediation": "Rephrase the guidance to require a user-selectable language switch without prescribing specific languages, or state that the listed languages are only examples. For example: 'Internationalized projects should offer a language switch appropriate to their audience (for example: ...)'.",
+      "severity": "LOW",
+      "startLine": 38
+    }
+  ],
+  "recommendation": "DO_NOT_INSTALL",
+  "scannerVersion": "2.11.2",
+  "score": 100,
+  "severity": "CRITICAL",
+  "status": "suspicious"
+}

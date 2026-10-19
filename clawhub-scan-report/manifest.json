@@ -1,0 +1,18 @@
+{
+  "scanId": "skill:skill-refactor-clawhub-pub:1.0.0",
+  "sourceKind": "published",
+  "update": false,
+  "status": "succeeded",
+  "artifact": {
+    "displayName": "skill-md-optimizer",
+    "fileCount": 13,
+    "kind": "skill",
+    "sha256hash": "598a1a941d0bda044a3dcbabb6e09d7120f1ea621d69ccc4734d2fddf850a6b1",
+    "slug": "skill-refactor-clawhub-pub",
+    "version": "1.0.0"
+  },
+  "createdAt": 1792189517366,
+  "updatedAt": 1792190019485,
+  "completedAt": 1792190019485,
+  "writtenBack": true
+}

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **skill-md-optimizer** are recorded here.
+All notable changes to **skill-refactor** are recorded here.
 Format follows `Keep a Changelog`; versions follow SemVer.
 (Conventions: the changelog lives here, **not** in `README.md`.)
 

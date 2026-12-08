@@ -1,11 +1,12 @@
-# skill-md-optimizer
+# skill-refactor
 
 Refactor or audit any `SKILL.md` for **progressive disclosure** — a lean trigger
 frontmatter, a layered body (hard constraints vs single-run flow), a converged
 ≤5-step loop, permission/context declarations, and a token budget that survives
 context compaction. Ships a **deterministic, offline linter** (`scripts/check_skillmd.py`)
 for the mechanical checks and a methodology for the judgment layer. Three modes:
-`refactor` (default), `audit` (read-only), `readme` (polish the companion README).
+`refactor` (default), `audit` (read-only), `readme` (polish the companion README of a
+specific skill package).
 
 > Cross-agent: the published package is host-neutral (ClawHub-native
 > `metadata.openclaw`). One SKILL.md is the Agent-Skills open standard and reads
@@ -18,8 +19,8 @@ Clone and add the directory to your skill root (each host has its own folder):
 
 ```bash
 git clone https://github.com/Elisabeth15501/skill-refactor
-# WorkBuddy / Claude:  ~/.workbuddy/skills/skill-md-optimizer
-# OpenClaw:            ~/.openclaw/skills/skill-md-optimizer
+# WorkBuddy / Claude:  ~/.workbuddy/skills/skill-refactor
+# OpenClaw:            ~/.openclaw/skills/skill-refactor
 # or copy just the 11-file package (SKILL.md + references/ + scripts/ + assets/)
 ```
 
@@ -44,9 +45,17 @@ Exit-code contract (same shape as `skill-publish-gate`):
 | 2 | NEEDS_FIX | only advisory items |
 | 1 | BLOCKED | a blocker hit (syntax / missing name / over hard cap) |
 
-Run it through the agent for the judgment layer: "optimize / refactor / slim down
-this SKILL.md" triggers the five-step flow (resolve → lint → plan → emit → close
-with a `BLOCKER=0 AND MEDIUM=0` acceptance gate).
+Run it through the agent for the judgment layer. Use **explicit invocation** to
+avoid accidental activation in unrelated contexts:
+
+- "use skill-refactor in refactor mode on `path/to/SKILL.md`"
+- "run the SKILL.md progressive-disclosure audit (read-only) on this file"
+- "polish the companion README of this skill package" (readme mode, scoped to a
+  specific skill's README — not a general README polish request)
+
+The five-step flow (resolve → lint → plan → emit → close) only fires when the
+user names the target file and picks a mode. Generic requests like "help me
+write a better README" do **not** trigger; route those to a writing skill.
 
 ## Platform copies
 
@@ -91,4 +100,14 @@ assets/readme_template.md # readme skeleton
 
 ## License
 
-MIT-0 (no proprietary content). See `LICENSE`.
+MIT-0 (no proprietary content). License is applied **per platform copy**, not
+written into the shared `SKILL.md` frontmatter:
+
+- **ClawHub** enforces MIT-0 by default; the published copy omits a `license:`
+  field (declaring it conflicts with the platform's built-in authorization
+  semantics — a `skill-publish-gate` MEDIUM finding).
+- **SkillHub** keeps `license: MIT-0` in the copy's frontmatter (CN platform
+  consistency).
+- **Host copies** (WorkBuddy / Claude) carry host-specific fields instead.
+
+See `references/platform-frontmatter.md` for the per-platform field matrix.

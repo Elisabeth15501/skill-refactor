@@ -1,6 +1,6 @@
 ---
-name: skill-md-optimizer
-slug: skill-md-optimizer
+name: skill-refactor
+slug: skill-refactor
 displayName: "SKILL.md 渐进式披露优化器"
 version: 1.0.0
 license: MIT-0
@@ -10,29 +10,28 @@ summary: >-
   declarations, and a length budget. Emits a full optimized file plus a changelog.
   Read-only mode diagnoses without touching the original.
 description: >-
-  Refactor/optimize any SKILL.md for progressive disclosure: precise-trigger
-  frontmatter, layered body (hard constraints vs single-run flow), a flow of five
-  steps or fewer, permission/context declarations, and a token budget.
-  Triggers: "optimize / refactor / slim down this SKILL.md", "make the skill
-  trigger more precisely", "the body is too long / hard constraints get lost when
-  the context compacts", "split this SKILL.md into a lean body plus references".
-  Three modes: refactor (default, emits the optimized file + a changelog), audit
-  (read-only diagnostic), and readme (polish the companion README.md - structure,
-  badges, install, usage examples, license).
-  NOT for: auditing the code a skill calls (skill-clean-audit), a publish-time
-  security/compliance gate (skill-publish-gate), or from-scratch creation
-  (skill-creator). No external network and no required secrets; the linter runs
-  offline.
+  Refactor/optimize any SKILL.md for progressive disclosure: precise frontmatter,
+  layered body, ≤5-step flow, permission declarations, token budget. Triggers:
+  "optimize / refactor / slim down this SKILL.md", "make triggers more precise",
+  "body too long / hard constraints lost on compaction", "split into references".
+  Modes: refactor (default, emits file + changelog), audit (read-only), readme
+  (polish a named skill package's companion README only — not general README
+  writing). Each mode requires the user to name the target file.
+  NOT for: code audits (skill-clean-audit), publish gates (skill-publish-gate),
+  from-scratch creation (skill-creator), or generic "write a README" without a
+  SKILL.md context. No external network, no required secrets; linter runs offline.
 when_to_use: >-
   (1) The user names "optimize / refactor / slim down SKILL.md" and gives a target
-  skill; (2) wording like "this skill mis-triggers", "the body is too long", "the
-  hard constraints vanish after context compaction", "I want to split references";
-  (3) a request to fit a long SKILL.md under an 8000-token budget with the core rules
-  placed up front; (4) the user asks to "optimise / polish this README.md" or "my
-  README is too long / missing install steps / no usage examples". Does not fire for:
-  code-quality audits (skill-clean-audit), publish gates (skill-publish-gate),
-  from-scratch creation (skill-creator), or a pure YAML syntax error (fix the syntax
-  directly).
+  skill file; (2) wording like "this skill mis-triggers", "the body is too long",
+  "the hard constraints vanish after context compaction", "I want to split
+  references"; (3) a request to fit a long SKILL.md under an 8000-token budget
+  with the core rules placed up front; (4) the user explicitly says "polish the
+  companion README of this skill package" naming a specific README inside a skill
+  directory (NOT a general "write a README" or "make my README better" request —
+  those go to a writing skill). Requires: target file named + mode chosen.
+  Does not fire for: code-quality audits (skill-clean-audit), publish gates
+  (skill-publish-gate), from-scratch creation (skill-creator), or a pure YAML
+  syntax error (fix the syntax directly).
 trigger_keywords:
   - SKILL.md 优化
   - 渐进式披露
@@ -49,11 +48,16 @@ tags:
   - readme
   - skill-optimization
 network: none
+permissions:
+  read: "目标 SKILL.md / README.md 所在目录（仅读，不写不删）"
+  write: "输出优化后的 SKILL.md / 审计报告（H2 备份原文件后才覆盖；同名审计报告自动改新名）"
+  exec: "python3 scripts/check_skillmd.py <target> [--platform p] [--token-budget N] [--json] [--estimator char|tiktoken]"
+  network: none
 disclaimer: >-
   本 skill 仅做 SKILL.md 文本与结构优化，不执行外部网络请求，不读取环境变量或
   凭据；linter（scripts/check_skillmd.py）为纯离线运行，零网络、零必需密钥。
   结论是本地预检，不构成任何平台上架保证；最终能否发布由各平台审核决定。
-reference: https://github.com/your-org/skill-md-optimizer
+reference: https://github.com/Elisabeth15501/skill-refactor
 metadata:
   openclaw:
     requires:
@@ -61,7 +65,7 @@ metadata:
         - python3
       env: []
       config: []
-    homepage: https://github.com/your-org/skill-md-optimizer
+    homepage: https://github.com/Elisabeth15501/skill-refactor
 ---
 
 # SKILL.md Progressive-Disclosure Optimizer
@@ -242,11 +246,13 @@ polish it." -> recognize as Step 1, `readme` mode, host platform, read
 
 - **Main-file budget:** target 150 lines or fewer, hard cap 200; sink details into
   `references/`. Core rules stay within the first ~3000 tokens.
-- **Frontmatter contract:** the published skill uses the ClawHub-native
-  `metadata.openclaw.requires` and `license: MIT-0`. Host-side fields such as
-  `allowed-tools`, `context: fork`, and `disable-model-invocation` are per-host and
-  documented in `references/platform-frontmatter.md`, not invented into the published
-  schema.
+- **Frontmatter contract:** the shared SKILL.md carries the ClawHub-native
+  `metadata.openclaw.requires`. `license` is applied **per platform copy**, not
+  written into this shared file: the ClawHub copy omits it (platform enforces
+  MIT-0 by default — declaring it is a `skill-publish-gate` MEDIUM), the SkillHub
+  copy keeps `license: MIT-0`. Host-side fields such as `allowed-tools`,
+  `context: fork`, and `disable-model-invocation` are per-host and documented in
+  `references/platform-frontmatter.md`, not invented into the published schema.
 - **Cross-agent:** the body never hard-codes one host; platform differences live in
   `references/platform-frontmatter.md`.
 - **Division of labor:** skill-clean-audit (code quality) / skill-publish-gate
